@@ -1,0 +1,38 @@
+import requests                                                                                                                                                                                               
+from bs4 import BeautifulSoup                                                                                                                                                                                 
+from time import sleep                                                                                                                                                                                        
+                                                                                                                                                                                                            
+# URL for English hentai galleries on NHentai                                                                                                                                                                 
+url = "https://nhentai.net/g/123456/"  # Replace with the actual gallery ID                                                                                                                                   
+                                                                                                                                                                                                            
+response = requests.get(url)                                                                                                                                                                                  
+soup = BeautifulSoup(response.text, 'html.parser')                                                                                                                                                            
+                                                                                                                                                                                                            
+images = soup.find_all('img', class_='thumb')                                                                                                                                                                 
+image_urls = [img['src'] for img in images]                                                                                                                                                                   
+                                                                                                                                                                                                            
+current_image_index = 0                                                                                                                                                                                       
+while True:                                                                                                                                                                                                   
+    try:                                                                                                                                                                                                      
+        print(f"Image {current_image_index + 1}/{len(images)}")                                                                                                                                               
+                                                                                                                                                                                                            
+        # Get the image URL based on current index                                                                                                                                                            
+        image_url = image_urls[current_image_index]                                                                                                                                                           
+                                                                                                                                                                                                            
+        response = requests.get(image_url)                                                                                                                                                                    
+        with open('hentai_image.png', 'wb') as f:                                                                                                                                                             
+            f.write(response.content)                                                                                                                                                                         
+                                                                                                                                                                                                            
+        print("Image saved. Press arrow keys to navigate.")                                                                                                                                                   
+                                                                                                                                                                                                            
+        # Wait for user input                                                                                                                                                                                 
+        key = input().strip()
+                                                                                                                                                                                                            
+        if key == 'left':                                                                                                                                                                                     
+            current_image_index = max(0, current_image_index - 1)                                                                                                                                             
+        elif key == 'right':                                                                                                                                                                                  
+            current_image_index = min(len(images) - 1, current_image_index + 1)                                                                                                                               
+                                                                                                                                                                                                            
+    except requests.exceptions.RequestException as e:                                                                                                                                                         
+        print(f"An error occurred: {e}")                                                                                                                                                                      
+        sleep(5)  # Wait before retrying 
